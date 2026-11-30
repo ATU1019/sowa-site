@@ -7,9 +7,15 @@
 
 /* route map */
 .route { position: relative; }
-.route svg { width: 100%; height: auto; overflow: visible; display: block; }
-.route .grid-dot { fill: rgba(255,255,255,.13); }
-.route--light .grid-dot { fill: rgba(12,34,64,.13); }
+.route svg { width: 100%; height: auto; overflow: visible; display: block; border-radius: 4px; }
+.route .sea { fill: rgba(255,255,255,.03); }
+.route .graticule { fill: none; stroke: rgba(255,255,255,.08); stroke-width: .6; }
+.route .land { fill: rgba(255,255,255,.12); stroke: rgba(212,180,122,.35); stroke-width: .5; }
+.route--light .sea { fill: #eef2f7; }
+.route--light .graticule { stroke: rgba(12,34,64,.07); }
+.route--light .land { fill: #d7dee8; stroke: #c2ccd9; }
+.route text { paint-order: stroke; stroke: var(--navy); stroke-width: 4px; stroke-linejoin: round; }
+.route--light text { stroke: #eef2f7; }
 .route .arc-draw { fill: none; stroke: var(--gold-2); stroke-width: 1.4; stroke-dasharray: 900; stroke-dashoffset: 900; transition: stroke-dashoffset 2.4s var(--ease-in-out); }
 .route .arc-draw.d2 { transition-delay: .5s; }
 .route.is-in .arc-draw { stroke-dashoffset: 0; }

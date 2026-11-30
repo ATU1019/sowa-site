@@ -1,8 +1,9 @@
 // SOWA税理士法人 静的サイト ビルド
 // 使い方: node build.mjs  →  src/pages/*.html をレイアウトで包み、ルートに *.html を出力
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { project, W as MAP_W, H as MAP_H } from './tools/geo.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const pagesDir = join(root, 'src', 'pages');
@@ -12,23 +13,26 @@ const SITE = 'SOWA税理士法人　広島市中区';
 
 const NAV = [
   { href: 'index.html', label: 'ホーム', en: 'Home', key: 'index' },
-  { href: 'about-us.html', label: '私たちについて', en: 'About us', key: 'about-us', sub: [['illaudit.html', 'アイル監査法人']] },
-  { href: 'features.html', label: '選ばれる理由', en: 'Reason', key: 'features' },
   {
-    href: 'service.html', label: 'サービス案内', en: 'Service', key: 'service', sub: [
-      ['business-information.html', '事業案内'],
-      ['flow.html', '顧問契約の流れ'],
-      ['online.html', 'オンライン相談'],
-      ['inheritance.html', '相続税・資産税について'],
-      ['risk-management.html', '企業防衛・リスクマネジメント'],
-      ['religious-corporation.html', '宗教法人の方へ'],
-      ['overseas.html', '海外事業部（インド・ASEAN）'],
+    href: 'service.html', label: '事業・サービス', en: 'Service', key: 'service', sub: [
+      ['tax.html', '税務・会計・相続'],
+      ['specialized.html', '専門法人支援'],
+      ['management-dx.html', '経営・AI・DX'],
+      ['overseas.html', '海外進出支援'],
     ]
   },
-  { href: 'business-information.html', label: '事業案内', en: 'Business', key: 'business-information' },
-  { href: 'others.html', label: 'その他', en: 'Others', key: 'others' },
-  { href: 'about.html', label: '法人案内', en: 'Office', key: 'about' },
-  { href: 'recruit.html', label: '採用情報', en: 'Recruit', key: 'recruit' },
+  { href: 'network.html', label: 'SOWAネットワーク', en: 'Network', key: 'network' },
+  { href: 'team.html', label: '専門家チーム', en: 'Team', key: 'team' },
+  { href: 'info.html', label: 'お役立ち情報', en: 'Information', key: 'info' },
+  { href: 'about.html', label: '法人案内', en: 'Office', key: 'about', sub: [['about-us.html', '私たちについて'], ['features.html', '選ばれる理由'], ['recruit.html', '採用情報']] },
+  { href: 'contact.html', label: 'お問い合わせ', en: 'Contact', key: 'contact' },
+];
+// フッターに並べる詳細ページ（旧ページも残してここからたどれるようにする）
+const MORE = [
+  ['inheritance.html', '相続税・資産税について'], ['flow.html', '顧問契約の流れ'], ['online.html', 'オンライン相談'],
+  ['religious-corporation.html', '宗教法人の方へ'], ['risk-management.html', '企業防衛・リスクマネジメント'],
+  ['ai-dx-accounting.html', '会計事務所向け AI・DX支援'], ['ai-dx-business.html', '一般企業向け AI・DX支援'],
+  ['business-information.html', '事業案内（関連事業）'], ['others.html', '金融機関・支援機関の皆さまへ'], ['illaudit.html', 'アイル監査法人'],
 ];
 
 const telIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
@@ -40,7 +44,7 @@ const header = cur => `
     <a class="header__logo" href="index.html" aria-label="SOWA税理士法人 ホーム"><img src="${L}6552c7919c32e47f0c650906.png" alt="SOWA税理士法人" width="470" height="64"></a>
     <nav aria-label="グローバルナビゲーション">
       <ul class="gnav">
-        ${NAV.map(n => `<li${n.sub ? ' class="has-sub"' : ''}><a href="${n.href}"${n.key === cur ? ' aria-current="page"' : ''}>${n.label}</a>${n.sub ? `<div class="subnav">${n.sub.map(s => `<a href="${s[0]}">${s[1]}</a>`).join('')}</div>` : ''}</li>`).join('\n        ')}
+        ${NAV.map(n => `<li${n.sub ? ' class="has-sub"' : ''}><a href="${n.href}"${n.key === 'contact' ? ' class="gnav__contact"' : ''}${n.key === cur ? ' aria-current="page"' : ''}>${n.label}</a>${n.sub ? `<div class="subnav">${n.sub.map(s => `<a href="${s[0]}">${s[1]}</a>`).join('')}</div>` : ''}</li>`).join('\n        ')}
       </ul>
     </nav>
     <a class="header__tel" href="tel:0825540891"><small>八丁堀オフィス</small><b>082-554-0891</b></a>
@@ -49,14 +53,14 @@ const header = cur => `
 </header>
 <div class="drawer" aria-label="メニュー">
   <ul>
-    ${NAV.map(n => `<li><a href="${n.href}">${n.label}<small>${n.en}</small></a></li>${n.sub && n.key === 'service' ? `<li><ul class="drawer__sub">${n.sub.slice(1).map(s => `<li><a href="${s[0]}">${s[1]}</a></li>`).join('')}</ul></li>` : ''}`).join('\n    ')}
+    ${NAV.map(n => `<li><a href="${n.href}">${n.label}<small>${n.en}</small></a></li>${n.sub && n.key === 'service' ? `<li><ul class="drawer__sub">${n.sub.map(s => `<li><a href="${s[0]}">${s[1]}</a></li>`).join('')}</ul></li>` : ''}`).join('\n    ')}
   </ul>
   <div class="drawer__tel"><small>八丁堀オフィス</small><a href="tel:0825540891">082-554-0891</a></div>
   <div class="drawer__tel"><small>尾道オフィス</small><a href="tel:09020060455">090-2006-0455</a></div>
 </div>`;
 
 const cta = `
-<section class="cta">
+<section class="cta" id="contact-cta">
   <div class="cta__glow" aria-hidden="true"></div>
   <div class="container cta__inner">
     <div data-reveal>
@@ -87,11 +91,11 @@ const footer = `
       </div>
       <nav aria-label="サイトマップ">
         <h4>Menu</h4>
-        <ul>${NAV.map(n => `<li><a href="${n.href}">${n.label}</a></li>`).join('')}</ul>
+        <ul>${NAV.map(n => `<li><a href="${n.href}">${n.label}</a></li>`).join('')}${NAV[5].sub.map(s => `<li><a href="${s[0]}">${s[1]}</a></li>`).join('')}</ul>
       </nav>
       <nav aria-label="サービス">
         <h4>Service</h4>
-        <ul>${NAV[3].sub.map(s => `<li><a href="${s[0]}">${s[1]}</a></li>`).join('')}<li><a href="illaudit.html">アイル監査法人</a></li></ul>
+        <ul>${NAV[1].sub.map(s => `<li><a href="${s[0]}">${s[1]}</a></li>`).join('')}${MORE.map(s => `<li><a href="${s[0]}">${s[1]}</a></li>`).join('')}</ul>
       </nav>
     </div>
     <div class="footer__big" aria-hidden="true">SOWA</div>
@@ -128,27 +132,33 @@ const phero = m => `
   </div>
 </section>`;
 
-// 広島 → バンガロール／シンガポールの連携ルート図（正確な地図ではなく、位置関係を示す概念図）
+// 広島 → バンガロール／シンガポールの連携ルート図（世界地図のアジア部分。陸地データは tools/make-map.mjs で作成）
+const LAND = readFileSync(join(root, 'src', 'asia-land.txt'), 'utf8');
 const route = (mode, light) => {
-  const P = { hiroshima: [538, 55], india: [89, 260], sg: [304, 372], my: [286, 352] };
-  let dots = '';
-  for (let y = 10; y <= 395; y += 22) for (let x = 10; x <= 590; x += 22) dots += `<circle class="grid-dot" cx="${x}" cy="${y}" r="1.3"/>`;
+  const P = { hiroshima: project(132.46, 34.39), india: project(77.59, 12.97), sg: project(103.82, 1.35), my: project(101.69, 3.14) };
   const showIn = mode !== 'sg', showSg = mode !== 'india';
-  const arcIn = `M${P.hiroshima} Q 320 0 ${P.india}`;
-  const arcSg = `M${P.hiroshima} Q 480 270 ${P.sg}`;
+  const arcIn = `M${P.hiroshima} Q 300 40 ${P.india}`;
+  const arcSg = `M${P.hiroshima} Q 440 290 ${P.sg}`;
+  let grid = '';
+  for (let lon = 70; lon <= 150; lon += 10) { const [x] = project(lon, 0); grid += `M${x},0V${MAP_H}`; }
+  for (let lat = -10; lat <= 40; lat += 10) { const [, y] = project(100, lat); grid += `M0,${y}H${MAP_W}`; }
   const pin = (p, cls = '') => `<circle class="pin-ring" cx="${p[0]}" cy="${p[1]}" r="9"/><circle class="pin-ring d2" cx="${p[0]}" cy="${p[1]}" r="9"/><circle class="pin ${cls}" cx="${p[0]}" cy="${p[1]}" r="5"/>`;
-  return `<div class="route${light ? ' route--light' : ''}" data-io aria-hidden="true"><svg viewBox="0 0 600 400" role="img">
-  ${dots}
+  const id = 'mapclip' + (++routeCount);
+  return `<div class="route${light ? ' route--light' : ''}" data-io><svg viewBox="0 0 ${MAP_W} ${MAP_H}" role="img" aria-label="アジアの地図：広島のSOWA税理士法人と、インド・バンガロール、シンガポールを結ぶ連携ルート">
+  <defs><clipPath id="${id}"><rect width="${MAP_W}" height="${MAP_H}" rx="4"/></clipPath></defs>
+  <g clip-path="url(#${id})"><rect class="sea" width="${MAP_W}" height="${MAP_H}"/><path class="graticule" d="${grid}"/><path class="land" d="${LAND}"/></g>
   <g class="${showIn ? '' : 'dim'}"><path class="arc-draw" d="${arcIn}"/><path class="flow" d="${arcIn}"/>${pin(P.india)}
-    <text x="${P.india[0] + 16}" y="${P.india[1] + 6}">バンガロール</text><text class="en" x="${P.india[0] + 16}" y="${P.india[1] + 26}">Bengaluru, India</text></g>
+    <text x="${P.india[0] + 14}" y="${P.india[1] + 6}">バンガロール</text><text class="en" x="${P.india[0] + 14}" y="${P.india[1] + 25}">Bengaluru, India</text></g>
   <g class="${showSg ? '' : 'dim'}"><path class="arc-draw d2" d="${arcSg}"/><path class="flow" d="${arcSg}"/>${pin(P.sg)}<circle class="pin" cx="${P.my[0]}" cy="${P.my[1]}" r="3" opacity=".7"/>
-    <text x="${P.sg[0] + 16}" y="${P.sg[1] + 2}">シンガポール</text><text class="en" x="${P.sg[0] + 16}" y="${P.sg[1] + 22}">Singapore / ASEAN</text></g>
+    <text x="${P.sg[0] + 14}" y="${P.sg[1] + 8}">シンガポール</text><text class="en" x="${P.sg[0] + 14}" y="${P.sg[1] + 27}">Singapore / ASEAN</text></g>
   ${pin(P.hiroshima, 'pin--home')}
-  <text x="${P.hiroshima[0] - 14}" y="${P.hiroshima[1] - 20}" text-anchor="end">広島</text><text class="en" x="${P.hiroshima[0] - 14}" y="${P.hiroshima[1] + 2}" text-anchor="end">SOWA, Hiroshima</text>
+  <text x="${P.hiroshima[0] - 14}" y="${P.hiroshima[1] - 16}" text-anchor="end">広島</text><text class="en" x="${P.hiroshima[0] - 14}" y="${P.hiroshima[1] + 4}" text-anchor="end">SOWA, Hiroshima</text>
 </svg></div>`;
 };
+let routeCount = 0;
 
 const files = readdirSync(pagesDir).filter(f => f.endsWith('.html'));
+const drafts = [];
 for (const f of files) {
   let src = readFileSync(join(pagesDir, f), 'utf8');
   const m = src.match(/^<!--(\{[\s\S]*?\})-->/);
@@ -159,7 +169,7 @@ for (const f of files) {
   if (meta.hero) meta.hero = meta.hero.replaceAll('{{L}}', L);
   const key = f.replace('.html', '');
   const title = key === 'index' ? SITE : (meta.docTitle || `${meta.title} | ${SITE}`);
-  const draftBar = meta.draft ? `<div class="draft-bar" role="note"><b>確認用ドラフト</b>${meta.draft}</div>` : '';
+  const draftBar = meta.draft ? `<div class="draft-bar" role="note"><b>非公開ドラフト</b>${meta.draft}</div>` : '';
   const html = `<!doctype html>
 <html lang="ja">
 <head>
@@ -173,6 +183,8 @@ for (const f of files) {
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="assets/overseas.css">
+<link rel="stylesheet" href="assets/v2.css">
+<link rel="stylesheet" href="assets/mono.css">
 </head>
 <body class="page-${key}${meta.draft ? ' has-draft' : ''}">
 ${meta.home ? loader : ''}
@@ -188,6 +200,19 @@ ${footer}
 </body>
 </html>
 `;
+  if (meta.draft) drafts.push(f);
   writeFileSync(join(root, f), html);
   console.log('built', f);
 }
+
+// 承認前のドラフトは GitHub（公開の閲覧用URL）に載せない：.gitignore の自動管理ブロックに書き出す
+const GI = join(root, '.gitignore');
+const BEGIN = '# >>> drafts (build.mjs が自動更新)', END = '# <<< drafts';
+let gi = existsSync(GI) ? readFileSync(GI, 'utf8') : '';
+const ia = gi.indexOf(BEGIN), ib = gi.indexOf(END);
+if (ia >= 0 && ib > ia) gi = gi.slice(0, ia) + gi.slice(ib + END.length);
+gi = gi.trimEnd();
+const NL = String.fromCharCode(10);
+gi = (gi ? gi + NL + NL : '') + [BEGIN, ...drafts.flatMap(f => ['/' + f, '/src/pages/' + f]), END].join(NL) + NL;
+writeFileSync(GI, gi);
+console.log('drafts (非公開):', drafts.join(', ') || 'なし');

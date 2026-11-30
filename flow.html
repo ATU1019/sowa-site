@@ -11,6 +11,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="assets/overseas.css">
+<link rel="stylesheet" href="assets/v2.css">
+<link rel="stylesheet" href="assets/mono.css">
 </head>
 <body class="page-flow">
 
@@ -23,13 +25,12 @@
     <nav aria-label="グローバルナビゲーション">
       <ul class="gnav">
         <li><a href="index.html">ホーム</a></li>
-        <li class="has-sub"><a href="about-us.html">私たちについて</a><div class="subnav"><a href="illaudit.html">アイル監査法人</a></div></li>
-        <li><a href="features.html">選ばれる理由</a></li>
-        <li class="has-sub"><a href="service.html">サービス案内</a><div class="subnav"><a href="business-information.html">事業案内</a><a href="flow.html">顧問契約の流れ</a><a href="online.html">オンライン相談</a><a href="inheritance.html">相続税・資産税について</a><a href="risk-management.html">企業防衛・リスクマネジメント</a><a href="religious-corporation.html">宗教法人の方へ</a><a href="overseas.html">海外事業部（インド・ASEAN）</a></div></li>
-        <li><a href="business-information.html">事業案内</a></li>
-        <li><a href="others.html">その他</a></li>
-        <li><a href="about.html">法人案内</a></li>
-        <li><a href="recruit.html">採用情報</a></li>
+        <li class="has-sub"><a href="service.html">事業・サービス</a><div class="subnav"><a href="tax.html">税務・会計・相続</a><a href="specialized.html">専門法人支援</a><a href="management-dx.html">経営・AI・DX</a><a href="overseas.html">海外進出支援</a></div></li>
+        <li><a href="network.html">SOWAネットワーク</a></li>
+        <li><a href="team.html">専門家チーム</a></li>
+        <li><a href="info.html">お役立ち情報</a></li>
+        <li class="has-sub"><a href="about.html">法人案内</a><div class="subnav"><a href="about-us.html">私たちについて</a><a href="features.html">選ばれる理由</a><a href="recruit.html">採用情報</a></div></li>
+        <li><a href="contact.html" class="gnav__contact">お問い合わせ</a></li>
       </ul>
     </nav>
     <a class="header__tel" href="tel:0825540891"><small>八丁堀オフィス</small><b>082-554-0891</b></a>
@@ -39,13 +40,12 @@
 <div class="drawer" aria-label="メニュー">
   <ul>
     <li><a href="index.html">ホーム<small>Home</small></a></li>
-    <li><a href="about-us.html">私たちについて<small>About us</small></a></li>
-    <li><a href="features.html">選ばれる理由<small>Reason</small></a></li>
-    <li><a href="service.html">サービス案内<small>Service</small></a></li><li><ul class="drawer__sub"><li><a href="flow.html">顧問契約の流れ</a></li><li><a href="online.html">オンライン相談</a></li><li><a href="inheritance.html">相続税・資産税について</a></li><li><a href="risk-management.html">企業防衛・リスクマネジメント</a></li><li><a href="religious-corporation.html">宗教法人の方へ</a></li><li><a href="overseas.html">海外事業部（インド・ASEAN）</a></li></ul></li>
-    <li><a href="business-information.html">事業案内<small>Business</small></a></li>
-    <li><a href="others.html">その他<small>Others</small></a></li>
+    <li><a href="service.html">事業・サービス<small>Service</small></a></li><li><ul class="drawer__sub"><li><a href="tax.html">税務・会計・相続</a></li><li><a href="specialized.html">専門法人支援</a></li><li><a href="management-dx.html">経営・AI・DX</a></li><li><a href="overseas.html">海外進出支援</a></li></ul></li>
+    <li><a href="network.html">SOWAネットワーク<small>Network</small></a></li>
+    <li><a href="team.html">専門家チーム<small>Team</small></a></li>
+    <li><a href="info.html">お役立ち情報<small>Information</small></a></li>
     <li><a href="about.html">法人案内<small>Office</small></a></li>
-    <li><a href="recruit.html">採用情報<small>Recruit</small></a></li>
+    <li><a href="contact.html">お問い合わせ<small>Contact</small></a></li>
   </ul>
   <div class="drawer__tel"><small>八丁堀オフィス</small><a href="tel:0825540891">082-554-0891</a></div>
   <div class="drawer__tel"><small>尾道オフィス</small><a href="tel:09020060455">090-2006-0455</a></div>
@@ -121,7 +121,7 @@
 </section>
 </main>
 
-<section class="cta">
+<section class="cta" id="contact-cta">
   <div class="cta__glow" aria-hidden="true"></div>
   <div class="container cta__inner">
     <div data-reveal>
@@ -151,11 +151,11 @@
       </div>
       <nav aria-label="サイトマップ">
         <h4>Menu</h4>
-        <ul><li><a href="index.html">ホーム</a></li><li><a href="about-us.html">私たちについて</a></li><li><a href="features.html">選ばれる理由</a></li><li><a href="service.html">サービス案内</a></li><li><a href="business-information.html">事業案内</a></li><li><a href="others.html">その他</a></li><li><a href="about.html">法人案内</a></li><li><a href="recruit.html">採用情報</a></li></ul>
+        <ul><li><a href="index.html">ホーム</a></li><li><a href="service.html">事業・サービス</a></li><li><a href="network.html">SOWAネットワーク</a></li><li><a href="team.html">専門家チーム</a></li><li><a href="info.html">お役立ち情報</a></li><li><a href="about.html">法人案内</a></li><li><a href="contact.html">お問い合わせ</a></li><li><a href="about-us.html">私たちについて</a></li><li><a href="features.html">選ばれる理由</a></li><li><a href="recruit.html">採用情報</a></li></ul>
       </nav>
       <nav aria-label="サービス">
         <h4>Service</h4>
-        <ul><li><a href="business-information.html">事業案内</a></li><li><a href="flow.html">顧問契約の流れ</a></li><li><a href="online.html">オンライン相談</a></li><li><a href="inheritance.html">相続税・資産税について</a></li><li><a href="risk-management.html">企業防衛・リスクマネジメント</a></li><li><a href="religious-corporation.html">宗教法人の方へ</a></li><li><a href="overseas.html">海外事業部（インド・ASEAN）</a></li><li><a href="illaudit.html">アイル監査法人</a></li></ul>
+        <ul><li><a href="tax.html">税務・会計・相続</a></li><li><a href="specialized.html">専門法人支援</a></li><li><a href="management-dx.html">経営・AI・DX</a></li><li><a href="overseas.html">海外進出支援</a></li><li><a href="inheritance.html">相続税・資産税について</a></li><li><a href="flow.html">顧問契約の流れ</a></li><li><a href="online.html">オンライン相談</a></li><li><a href="religious-corporation.html">宗教法人の方へ</a></li><li><a href="risk-management.html">企業防衛・リスクマネジメント</a></li><li><a href="ai-dx-accounting.html">会計事務所向け AI・DX支援</a></li><li><a href="ai-dx-business.html">一般企業向け AI・DX支援</a></li><li><a href="business-information.html">事業案内（関連事業）</a></li><li><a href="others.html">金融機関・支援機関の皆さまへ</a></li><li><a href="illaudit.html">アイル監査法人</a></li></ul>
       </nav>
     </div>
     <div class="footer__big" aria-hidden="true">SOWA</div>
